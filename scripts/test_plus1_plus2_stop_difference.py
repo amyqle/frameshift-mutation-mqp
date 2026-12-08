@@ -2,6 +2,7 @@ import pandas as pd
 from scipy.stats import wilcoxon
 
 INPUT = "data/frameshift_stop_comparison.csv"
+ALPHA = 0.0005
 
 df = pd.read_csv(INPUT)
 
@@ -37,15 +38,15 @@ print("\nWilcoxon signed-rank test")
 print("Statistic:", statistic)
 print("P-value:", p_value)
 
-if p_value < 0.05:
+if p_value < ALPHA:
     print(
         "\nResult: The difference between +1 and +2 "
-        "first-stop positions is statistically significant."
+        f"first-stop positions is statistically significant (p < {ALPHA:g})."
     )
 else:
     print(
         "\nResult: The difference between +1 and +2 "
-        "first-stop positions is not statistically significant."
+        f"first-stop positions is not statistically significant (p >= {ALPHA:g})."
     )
 
 # Direction
@@ -98,9 +99,9 @@ print("\nP-value summary")
 for label, comparison_p in p_values.items():
     if comparison_p is None:
         print(f"{label}: no nonzero paired differences to test")
-    elif comparison_p < 0.05:
-        print(f"{label}: p < 0.05 (statistically significant)")
-    elif comparison_p > 0.05:
-        print(f"{label}: p > 0.05 (not statistically significant)")
     else:
-        print(f"{label}: p = 0.05 (does not meet p < 0.05)")
+        if comparison_p < ALPHA:
+            decision = f"statistically significant (p < {ALPHA:g})"
+        else:
+            decision = f"not statistically significant (p >= {ALPHA:g})"
+        print(f"{label}: p-value = {comparison_p}, {decision}")
